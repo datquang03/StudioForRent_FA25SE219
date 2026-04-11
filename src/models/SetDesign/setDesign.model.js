@@ -10,8 +10,6 @@ import { SET_DESIGN_CATEGORIES } from '../../utils/constants.js';
  *   - description: Detailed description of the design
  *   - price: Price for this set design
  *   - images: Array of image URLs (stored in Cloudinary)
- *   - reviews: Array of customer reviews and ratings
- *   - comments: Array of customer comments/questions
  *   - createdAt: Auto-generated creation timestamp
  *   - updatedAt: Auto-generated update timestamp
  */
@@ -66,18 +64,7 @@ const setDesignSchema = new mongoose.Schema(
       default: [],
     },
 
-    // Track if this SetDesign was converted from a CustomDesignRequest
-    isConvertedFromCustomRequest: {
-      type: Boolean,
-      default: false,
-    },
-
-    // Reference to the original CustomDesignRequest (if converted)
-    sourceRequestId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'CustomDesignRequest',
-      default: null,
-    },
+    // Custom Design Requests removed
 
     // Staff who created this SetDesign
     createdBy: {

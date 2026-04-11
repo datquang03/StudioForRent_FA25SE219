@@ -1,9 +1,5 @@
 import express from 'express';
 import {
-  getCustomers,
-  getCustomer,
-  banCustomer,
-  unbanCustomer,
   getStaffList,
   getStaff,
   deactivateStaff,
@@ -21,12 +17,6 @@ router.use(sanitizeInput);
 router.use(adminLimiter);
 
 router.use(protect);
-
-// Customer Management - Accessible by Staff and Admin
-router.get('/customers', authorize(USER_ROLES.STAFF, USER_ROLES.ADMIN), searchLimiter, getCustomers);
-router.get('/customers/:id', authorize(USER_ROLES.STAFF, USER_ROLES.ADMIN), validateObjectId(), getCustomer);
-router.patch('/customers/:id/ban', authorize(USER_ROLES.STAFF, USER_ROLES.ADMIN), validateObjectId(), banCustomer);
-router.patch('/customers/:id/unban', authorize(USER_ROLES.STAFF, USER_ROLES.ADMIN), validateObjectId(), unbanCustomer);
 
 // Staff Management - Accessible by Admin only
 router.get('/staff', authorize(USER_ROLES.ADMIN), searchLimiter, getStaffList);

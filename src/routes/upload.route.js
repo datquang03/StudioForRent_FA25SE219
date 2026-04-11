@@ -6,7 +6,6 @@ import {
   uploadMultipleImagesController,
   uploadStudioMediaController,
   uploadEquipmentImageController,
-  uploadReviewImagesController,
   uploadSetDesignImagesController,
   deleteImageController,
   getOptimizedImageController
@@ -67,13 +66,6 @@ router.post('/equipment/:equipmentId/image',
   authorize(USER_ROLES.STAFF, USER_ROLES.ADMIN),
   upload.single('image', ALLOWED_FILE_TYPES.IMAGES, FILE_SIZE_LIMITS.EQUIPMENT_IMAGE),
   uploadEquipmentImageController
-);
-
-// Review images upload - Customer only (for their own reviews)
-router.post('/review/:reviewId/images',
-  authorize(USER_ROLES.CUSTOMER),
-  upload.array('images', 5, ALLOWED_FILE_TYPES.IMAGES, FILE_SIZE_LIMITS.REVIEW_IMAGE),
-  uploadReviewImagesController
 );
 
 // Set design images upload - Staff & Admin only

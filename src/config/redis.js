@@ -48,6 +48,7 @@ const createRedisClient = () => {
   client = createClient({ 
     url,
     socket: {
+      family: 4, // Force IPv4 to prevent Node DNS resolution issues
       connectTimeout: 5000, // 5s connect timeout
       reconnectStrategy: (retries) => {
         if (retries > 20) {

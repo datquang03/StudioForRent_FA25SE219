@@ -38,18 +38,7 @@ const studioSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
-    // Aggregate rating fields
-    avgRating: {
-      type: Number,
-      default: 0,
-      min: 0,
-      max: 5,
-    },
-    reviewCount: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
+    // Removed aggregate rating fields as reviews are deleted
     status: {
       type: String,
       enum: Object.values(STUDIO_STATUS),
@@ -65,7 +54,7 @@ const studioSchema = new mongoose.Schema(
 // Indexes
 studioSchema.index({ status: 1 });
 studioSchema.index({ basePricePerHour: 1 }); // Optimize sorting by price
-studioSchema.index({ avgRating: -1 }); // Optimize sorting by rating
+
 studioSchema.index({ name: 'text', description: 'text' }); // Enable text search
 
 const Studio = mongoose.model("Studio", studioSchema);
