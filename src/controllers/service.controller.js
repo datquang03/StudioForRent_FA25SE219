@@ -7,8 +7,6 @@ import {
   updateService,
   deleteService,
 } from '../services/service.service.js';
-import { updateStudio } from '../services/studio.service.js';
-import { VALIDATION_MESSAGES } from '../utils/constants.js';
 
 export const getServices = asyncHandler(async (req, res) => {
   const result = await getAllServices({

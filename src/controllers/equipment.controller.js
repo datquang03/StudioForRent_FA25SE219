@@ -7,7 +7,6 @@ import {
   deleteEquipment,
 } from '../services/equipment.service.js';
 import { uploadImage } from '../services/upload.service.js';
-import { VALIDATION_MESSAGES } from '../utils/constants.js';
 
 export const getEquipmentList = asyncHandler(async (req, res) => {
   const result = await getAllEquipment({
@@ -30,7 +29,6 @@ export const getEquipment = asyncHandler(async (req, res) => {
 export const createEquipmentController = asyncHandler(async (req, res) => {
   const equipmentData = { ...req.body };
   if (req.file) {
-    const fileBase64 = req.file.buffer.toString('base64');
     const result = await uploadImage({ buffer: req.file.buffer, originalname: req.file.originalname }, { folder: 'studio-rental/equipment' });
     equipmentData.image = result.url;
   }
@@ -41,7 +39,6 @@ export const createEquipmentController = asyncHandler(async (req, res) => {
 export const updateEquipmentController = asyncHandler(async (req, res) => {
   const equipmentData = { ...req.body };
   if (req.file) {
-    const fileBase64 = req.file.buffer.toString('base64');
     const result = await uploadImage({ buffer: req.file.buffer, originalname: req.file.originalname }, { folder: 'studio-rental/equipment' });
     equipmentData.image = result.url;
   }

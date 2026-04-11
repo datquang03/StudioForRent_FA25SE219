@@ -37,7 +37,12 @@ export const getBlogsController = async (req, res, next) => {
 export const getBlogBySlugController = async (req, res, next) => {
   try {
     const { slug } = req.params;
-    const blog = await Blog.findOneAndUpdate({ slug }, { $inc: { views: 1 } }, { new: true }).populate('authorId', 'fullName avatar');
+    const query = { slug };
+    // Guests can only access published posts; staff/admin can access any status
+    if (!req.user || (req.user.role !== 'admin' && req.user.role !== 'staff')) {
+      query.status = 'published';
+    }
+    const blog = await Blog.findOneAndUpdate(query, { $inc: { views: 1 } }, { new: true }).populate('authorId', 'fullName avatar');
     if (!blog) throw new NotFoundError('Không tìm thấy bài viết.');
 
     res.status(200).json({ success: true, data: blog });
@@ -49,7 +54,7 @@ export const getBlogBySlugController = async (req, res, next) => {
 export const createBlogController = async (req, res, next) => {
   try {
     const { title, content, summary, status } = req.body;
-    if (!title || !content) throw new ValidationError('Vui lòng nhập tiều đề và nội dung.');
+    if (!title || !content) throw new ValidationError('Vui lòng nhập tiêu đề và nội dung.');
 
     let thumbnailUrl = '';
     if (req.file) {

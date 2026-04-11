@@ -23,17 +23,18 @@ router.get('/:id', validateObjectId(), searchLimiter, getEquipment);
 router.use(protect);
 router.use(authorize(USER_ROLES.STAFF, USER_ROLES.ADMIN));
 
-const uploadSingleImage = upload.single('image');
+// Use upload.single with explicit file type and size constraints
+const uploadEquipmentImage = upload.single('image', ALLOWED_FILE_TYPES.IMAGES, FILE_SIZE_LIMITS.EQUIPMENT_IMAGE);
 
 router.post('/',
-  (req, res, next) => { uploadSingleImage(req, res, (err) => { if (err) return handleMulterError(err, req, res, next); next(); }); },
+  (req, res, next) => { uploadEquipmentImage(req, res, (err) => { if (err) return handleMulterError(err, req, res, next); next(); }); },
   validateEquipmentCreation,
   createEquipmentController
 );
 
 router.patch('/:id',
   validateObjectId(),
-  (req, res, next) => { uploadSingleImage(req, res, (err) => { if (err) return handleMulterError(err, req, res, next); next(); }); },
+  (req, res, next) => { uploadEquipmentImage(req, res, (err) => { if (err) return handleMulterError(err, req, res, next); next(); }); },
   validateEquipmentUpdate,
   updateEquipmentController
 );
