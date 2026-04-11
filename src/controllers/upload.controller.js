@@ -6,7 +6,7 @@ import {
   getOptimizedImageUrl,
   getVideoThumbnailUrl
 } from '../services/upload.service.js';
-import { User, Equipment, SetDesign, Review } from '../models/index.js';
+import { User, Equipment, SetDesign } from '../models/index.js';
 import { ValidationError, NotFoundError } from '../utils/errors.js';
 import logger from '../utils/logger.js';
 
@@ -202,37 +202,7 @@ export const uploadEquipmentImageController = async (req, res) => {
   }
 };
 
-// Upload review images
-export const uploadReviewImagesController = async (req, res) => {
-  try {
-    if (!req.files || req.files.length === 0) {
-      throw new ValidationError('No review images provided');
-    }
 
-    const { reviewId } = req.params;
-    const folder = `studio-rental/reviews/${reviewId}`;
-
-    const results = await uploadMultipleImages(req.files, { folder });
-
-    // Update review images in database
-    const imageUrls = results.map(img => img.url);
-    await Review.findByIdAndUpdate(reviewId, { $push: { images: { $each: imageUrls } } });
-
-    res.status(200).json({
-      success: true,
-      message: `Tải lên ${results.length} hình ảnh đánh giá thành công`,
-      data: {
-        images: results
-      }
-    });
-  } catch (error) {
-    logger.error('Review images upload error:', error);
-    res.status(400).json({
-      success: false,
-      message: error.message || 'Failed to upload review images'
-    });
-  }
-};
 
 // Upload set design images
 export const uploadSetDesignImagesController = async (req, res) => {

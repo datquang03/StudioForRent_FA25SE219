@@ -1,64 +1,43 @@
 import express from 'express';
 import {
   getEquipmentList,
-  getAvailableEquipmentList,
-  getEquipmentDetail,
-  getAvailableEquipmentDetailController,
+  getEquipment,
   createEquipmentController,
   updateEquipmentController,
   deleteEquipmentController,
-  setMaintenanceQuantityController,
-  uploadEquipmentImage,
-  resetEquipmentQuantitiesController,
 } from '../controllers/equipment.controller.js';
 import { protect, authorize } from '../middlewares/auth.js';
 import { USER_ROLES } from '../utils/constants.js';
-import { validateEquipmentCreation, validateEquipmentUpdate, validateMaintenanceQuantity, validateObjectId, sanitizeInput } from '../middlewares/validate.js';
+import { validateEquipmentCreation, validateEquipmentUpdate, validateObjectId, sanitizeInput } from '../middlewares/validate.js';
 import { generalLimiter, searchLimiter } from '../middlewares/rateLimiter.js';
-import { upload, handleMulterError, FILE_SIZE_LIMITS, ALLOWED_FILE_TYPES } from '../middlewares/upload.js';
+import { upload, handleMulterError, ALLOWED_FILE_TYPES, FILE_SIZE_LIMITS } from '../middlewares/upload.js';
 
 const router = express.Router();
 
-// Global middlewares
 router.use(sanitizeInput);
 router.use(generalLimiter);
 
-// PUBLIC ROUTES
 router.get('/', searchLimiter, getEquipmentList);
-router.get('/available', searchLimiter, getAvailableEquipmentList);
-router.get('/available/:id', validateObjectId(), getAvailableEquipmentDetailController);
-router.get('/:id', validateObjectId(), getEquipmentDetail);
+router.get('/:id', validateObjectId(), searchLimiter, getEquipment);
 
-// PROTECTED ROUTES (Staff only for modifications)
 router.use(protect);
-router.use(authorize(USER_ROLES.STAFF));
+router.use(authorize(USER_ROLES.STAFF, USER_ROLES.ADMIN));
 
-// Collection routes (create only)
-router.post('/', validateEquipmentCreation, createEquipmentController);
+const uploadSingleImage = upload.single('image');
 
-// Specific actions (must be before /:id)
-router.patch('/:id/set-maintenance-quantity',
-  validateObjectId(),
-  validateMaintenanceQuantity,
-  setMaintenanceQuantityController
+router.post('/',
+  (req, res, next) => { uploadSingleImage(req, res, (err) => { if (err) return handleMulterError(err, req, res, next); next(); }); },
+  validateEquipmentCreation,
+  createEquipmentController
 );
 
-// Upload equipment image route
-router.post('/:id/image',
+router.patch('/:id',
   validateObjectId(),
-  upload.single('image', ALLOWED_FILE_TYPES.IMAGES, FILE_SIZE_LIMITS.EQUIPMENT_IMAGE),
-  handleMulterError,
-  uploadEquipmentImage
+  (req, res, next) => { uploadSingleImage(req, res, (err) => { if (err) return handleMulterError(err, req, res, next); next(); }); },
+  validateEquipmentUpdate,
+  updateEquipmentController
 );
 
-// Resource routes (update and delete only)
-router.patch('/:id', validateObjectId(), validateEquipmentUpdate, updateEquipmentController);
 router.delete('/:id', validateObjectId(), deleteEquipmentController);
 
-// Reset quantities (DEV/TESTING ONLY - disabled in production)
-if (process.env.NODE_ENV !== 'production') {
-  router.post('/:id/reset-quantities', validateObjectId(), resetEquipmentQuantitiesController);
-}
-
 export default router;
-

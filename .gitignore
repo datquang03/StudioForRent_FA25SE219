@@ -208,3 +208,4 @@ out
 
 #  Uploaded files
 uploads/
+.agent/

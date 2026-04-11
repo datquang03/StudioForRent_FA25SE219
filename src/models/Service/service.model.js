@@ -31,18 +31,7 @@ const serviceSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
-    // Aggregate rating fields
-    avgRating: {
-      type: Number,
-      default: 0,
-      min: 0,
-      max: 5,
-    },
-    reviewCount: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
+    // Removed aggregate rating fields
   },
   {
     timestamps: true,

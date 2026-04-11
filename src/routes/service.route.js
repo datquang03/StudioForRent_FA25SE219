@@ -1,42 +1,31 @@
 import express from 'express';
 import {
-  getServiceList,
-  getAvailableServiceList,
-  getServiceDetail,
-  getAvailableServiceDetailController,
+  getServices,
+  getAvailableServicesController,
+  getService,
   createServiceController,
   updateServiceController,
   deleteServiceController,
 } from '../controllers/service.controller.js';
 import { protect, authorize } from '../middlewares/auth.js';
-import { sanitizeInput, validateObjectId } from '../middlewares/validate.js';
-import { validateServiceCreation, validateServiceUpdate } from '../middlewares/validate.js';
-import { generalLimiter, searchLimiter } from '../middlewares/rateLimiter.js';
 import { USER_ROLES } from '../utils/constants.js';
+import { validateServiceCreation, validateServiceUpdate, validateObjectId, sanitizeInput } from '../middlewares/validate.js';
+import { generalLimiter, searchLimiter } from '../middlewares/rateLimiter.js';
 
 const router = express.Router();
 
-// Global middlewares
 router.use(sanitizeInput);
 router.use(generalLimiter);
 
-// Public routes
-router.get('/available', searchLimiter, getAvailableServiceList);
-router.get('/available/:id', validateObjectId(), getAvailableServiceDetailController);
+router.get('/', searchLimiter, getServices);
+router.get('/available', searchLimiter, getAvailableServicesController);
+router.get('/:id', validateObjectId(), searchLimiter, getService);
 
-// Protected routes (Staff only)
 router.use(protect);
-router.use(authorize(USER_ROLES.STAFF));
+router.use(authorize(USER_ROLES.STAFF, USER_ROLES.ADMIN));
 
-// Collection routes
-router.route('/')
-  .get(searchLimiter, getServiceList)
-  .post(validateServiceCreation, createServiceController);
-
-// Resource routes
-router.route('/:id')
-  .get(validateObjectId(), getServiceDetail)
-  .patch(validateObjectId(), validateServiceUpdate, updateServiceController)
-  .delete(validateObjectId(), deleteServiceController);
+router.post('/', validateServiceCreation, createServiceController);
+router.patch('/:id', validateObjectId(), validateServiceUpdate, updateServiceController);
+router.delete('/:id', validateObjectId(), deleteServiceController);
 
 export default router;

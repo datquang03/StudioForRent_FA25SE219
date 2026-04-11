@@ -1,72 +1,17 @@
 // #region Imports
 import asyncHandler from 'express-async-handler';
 import {
-  registerCustomer,
-  verifyEmail,
-  resendVerificationCode,
   login,
-  loginWithGoogle,
   refreshAccessToken,
   logout,
   createStaffAccount,
   changePassword,
-  forgotPassword,
 } from '../services/auth.service.js';
 import { AUTH_MESSAGES, VALIDATION_MESSAGES } from '../utils/constants.js';
 import { ValidationError } from '../utils/errors.js';
 // #endregion
 
-// #region Customer Registration & Verification
-export const registerCustomerController = asyncHandler(async (req, res) => {
-  const { username, email, password, fullName, phone } = req.body;
 
-  if (!username || !email || !password || !fullName) {
-    res.status(400);
-    throw new Error(VALIDATION_MESSAGES.MISSING_FIELDS);
-  }
-
-  const user = await registerCustomer({ username, email, password, fullName, phone });
-
-  res.status(201).json({
-    success: true,
-    message: AUTH_MESSAGES.REGISTER_SUCCESS,
-    data: user,
-  });
-});
-
-export const verifyEmailController = asyncHandler(async (req, res) => {
-  const { email, code } = req.body;
-
-  if (!email || !code) {
-    res.status(400);
-    throw new Error(VALIDATION_MESSAGES.MISSING_FIELDS);
-  }
-
-  const { user, accessToken, refreshToken } = await verifyEmail(email, code);
-
-  res.status(200).json({
-    success: true,
-    message: AUTH_MESSAGES.VERIFY_SUCCESS,
-    data: { user, accessToken, refreshToken },
-  });
-});
-
-export const resendCodeController = asyncHandler(async (req, res) => {
-  const { email } = req.body;
-
-  if (!email) {
-    res.status(400);
-    throw new Error(VALIDATION_MESSAGES.REQUIRED_EMAIL);
-  }
-
-  await resendVerificationCode(email);
-
-  res.status(200).json({
-    success: true,
-    message: AUTH_MESSAGES.RESEND_CODE_SUCCESS,
-  });
-});
-// #endregion
 
 // #region Login & Authentication
 export const loginController = asyncHandler(async (req, res) => {
@@ -87,23 +32,7 @@ export const loginController = asyncHandler(async (req, res) => {
   });
 });
 
-export const googleLoginController = asyncHandler(async (req, res) => {
-  const { idToken } = req.body;
 
-  if (!idToken) {
-    res.status(400);
-    throw new Error('idToken là bắt buộc');
-  }
-
-  const ipAddress = req.ip || req.connection.remoteAddress;
-  const { user, accessToken, refreshToken } = await loginWithGoogle(idToken, ipAddress);
-
-  res.status(200).json({
-    success: true,
-    message: 'Đăng nhập với Google thành công',
-    data: { user, accessToken, refreshToken },
-  });
-});
 
 export const refreshTokenController = asyncHandler(async (req, res) => {
   const { refreshToken } = req.body;
@@ -205,20 +134,3 @@ export const changePasswordController = asyncHandler(async (req, res) => {
   });
 });
 // #endregion
-
-// Forgot password - generate new password and send to email
-export const forgotPasswordController = asyncHandler(async (req, res) => {
-  const { email } = req.body;
-
-  if (!email) {
-    res.status(400);
-    throw new ValidationError('Vui lòng cung cấp email!');
-  }
-
-  const result = await forgotPassword(email);
-
-  res.status(200).json({
-    success: true,
-    message: result.message,
-  });
-});
